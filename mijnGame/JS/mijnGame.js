@@ -1,84 +1,196 @@
-var data;
-var ringen = [];
+/*  **********************************************************
+    **                 BEGIN klasse Spel                    **
+    ********************************************************** */
 
-function preload() {
-    achtergrondmuziek = loadSound("sounds/bensound-dance.mp3");
-    // bron: https://www.bensound.com/royalty-free-music/track/dance
-    
-    raak = loadSound("sounds/score.wav");
-    data = loadJSON('assets/data.json');
-}
 
-function setup() {
-    dataNaarArray();
-    createCanvas(windowWidth, windowHeight);
-    textFont("Monospace");
-    textSize(40);
+class Spel {
+  constructor() {
+    this.level = null;
+    this.score = null;
+    this.toestand = null;
+    this.gewonnen = null;
+  }
+
+  nieuwSpel() {
+    this.level = 1;
+    this.score = 0;
+    this.toestand = 'begin';
+    this.gewonnen = false;
+  }
+
+  volgendeLevel() {
+    this.level++;
+    this.toestand = 'spelen';
+  }
+
+  verwerkInvoer() {
+    console.log('key: '+key+'   keyCode: '+keyCode);
+
+    if (this.toestand == 'begin') {
+      // Spatie
+      if (keyCode == 32) {
+        this.toestand = 'spelen';
+      }
+    }
+
+    if (this.toestand == 'spelen') {
+      if (key == 'v') {
+        this.score += round(random(1,10));
+        this.toestand = 'levelGehaald';
+      }
+
+      if (key == 'w') {
+        this.gewonnen = true;
+        this.toestand = 'einde';
+      }
+
+      if (key == 'l') {
+        this.gewonnen = false;
+        this.toestand = 'einde';
+      }
+    }
+
+    if (this.toestand == 'levelGehaald') {
+      // Spatie
+      if (keyCode == 32) {
+        this.volgendeLevel();
+      }
+    }
+
+    if (this.toestand == 'einde') {
+      if (key == 'n') {
+        this.nieuwSpel();
+      }
+    }
+  }
+
+  tekenScorebord() {
+    push();
+    noStroke();
+    fill('#EEEEEE');
+    rect(0,0,canvas.width,24);
+    fill('black');
+    textSize(16);
+    textAlign(LEFT);
+    text('Score: '+this.score,10,20);
+    textAlign(RIGHT);
+    text('❤ ❤ ❤ ❤ ❤',canvas.width - 10,20);
+    pop();
+  }
+
+  tekenTekst(tekst,kleur) {
+    push();
+    textStyle(BOLD);
+    fill(kleur);
+    textSize(20);
     textAlign(CENTER,CENTER);
-    b1 = new Bal();
-    d1 = new Doel();
-}
+    text(tekst,0,0,canvas.width,canvas.height);
+    pop();
+  }
 
-function windowResized() {
-    resizeCanvas(windowWidth, windowHeight);
-    d1.bepaalDiameter();
-    d1.x = canvas.width / 2;
-    d1.y = canvas.height / 2;
-}
+  tekenBeginScherm() {
+    background('#202020');
 
-function draw() {
-    maakAchtergrond();
-    d1.teken();
-    b1.teken();
-    if (d1.raakt(b1)) {
-        if (!d1.wordtGeraakt) {
-            d1.geraakt++;
-            raak.play();
-            d1.wordtGeraakt = true;
-        }
+    fill('#00cc66')
+    textSize(50);
+    textAlign(CENTER);
+    this.tekenTekst('Snake', 500, 250);
+
+    fill('white');
+    textSize(25);
+    text('Druk op spatie om te starten', 500, 400);
+    
+
+    fill('white');
+    rect(900, 20, 70, 70);
+    
+    fill('black');
+    textSize(25);
+    text('?', 935, 62);
+  }
+
+
+
+
+  tekenLevelScherm() {
+    background('#ba087d');
+    this.tekenScorebord();
+    this.tekenTekst('Klaar voor het volgende level?\nDruk spatie om te starten','white');
+  }
+
+  tekenSpeelScherm() {
+    background('#c4bfea');
+    this.tekenScorebord();
+    speler.teken();
+  }
+
+  tekenWinScherm() {
+    background('#198B26');
+    this.tekenTekst('Je hebt gewonnen!\nJe score: '+this.score+'.\n\nDruk op n om een nieuw spel te starten','white');
+  }
+
+  tekenVerliesScherm() {
+    background('#B50016');
+    this.tekenTekst('Je hebt verloren!\nJe score: '+this.score+'.\n\nDruk op n om een nieuw spel te starten','white');
+  }
+
+  tekenEindScherm() {
+    if (this.gewonnen) {
+      this.tekenWinScherm();
     }
     else {
-        d1.wordtGeraakt = false;
+      this.tekenVerliesScherm();
     }
-    if (b1.actief) {
-        b1.beweeg();
-    }
-    else {
-        background(255);
-        text('Pas de grootte van je browserscherm aan zodat de bal zo vaak mogelijk het doel in het midden raakt.\n\nDruk ENTER om te starten.',canvas.width / 4,canvas.height / 4,canvas.width / 2,canvas.height / 2);
-    }
-}
+  }
 
-function dataNaarArray() {
-    var ring,x,y,diameter;
-    var ringData = data['ringen'];
-    for (var i = 0; i < ringData.length; i++) {
-        ring = ringData[i];
-        x = ring['middelpunt']['x'];
-        y = ring['middelpunt']['y'];
-        diameter = ring['diameter'];
-        ringen.push(new Ring(x, y, diameter));
+  teken() {
+    if (this.toestand == 'begin') {
+      this.tekenBeginScherm();
+    }
+    if (this.toestand == 'help') {
+        this.tekenHelpscherm();
+    }
+    if (this.toestand == 'spelen') {
+      this.tekenSpeelScherm();
+    }
+    if (this.toestand == 'levelGehaald') {
+      this.tekenLevelScherm();
+    }
+    if (this.toestand == 'einde') {
+      this.tekenEindScherm();
+    }
   }
 }
 
-function maakAchtergrond() {
-    push();
-    background(255,0,200);
-    for (var i = 0; i < ringen.length; i++) {
-        ringen[i].teken();
-    }
-    text('Pas de grootte van je browserscherm aan zodat de bal zo vaak mogelijk het doel in het midden raakt.',0,0,canvas.width,canvas.height / 2);
-    textAlign(RIGHT,BOTTOM);
-    textSize(20);
-    text('Music: www.bensound.com',0,0,canvas.width,canvas.height);
-    pop();
+/*  **********************************************************
+    **      EINDE klasse Spel      BEGIN hoofdprogramma     **
+    ********************************************************** */
+
+
+function setup() {
+  canvas = createCanvas(1000,750);
+  canvas.parent('processing');
+  spel = new Spel();
+  speler = new Speler();
+  spel.nieuwSpel();
+  spel.teken();
 }
 
 function keyPressed() {
-  if (keyCode == ENTER) {
-    if (!b1.actief) {
-        b1.actief = true;
-        achtergrondmuziek.loop();
-    }
+  spel.verwerkInvoer();
+  spel.teken();
+}
+
+function draw() {
+  if (spel.toestand == 'spelen') {
+    background('#c4bfea');
+    spel.tekenScorebord();
+
+    speler.beweeg();
+    speler.teken();
   }
 }
+
+/*  **********************************************************
+    **               EINDE hoofdprogramma                   **
+    ********************************************************** */
