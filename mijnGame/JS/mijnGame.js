@@ -1,65 +1,94 @@
 /*  **********************************************************
     **                 BEGIN klasse Spel                    **
     ********************************************************** */
+//     function preload() {
+//     banaan = loadImage('images/sprites/banaan/Banaan.jpg');
+// }
 
 
 class Spel {
   constructor() {
-    this.level = null;
+    this.level = 0;
     this.score = null;
     this.toestand = null;
-    this.gewonnen = null;
+    this.tijd = 0;
+    this.tijdtimerstart = 0;
+  }
+
+  update() {
+    if (this.toestand == 'spelen') {
+      this.updateTijd();
+      speler.beweeg();
+      speler.eet();
+    }
   }
 
   nieuwSpel() {
-    this.level = 1;
+    this.level = 0;
     this.score = 0;
     this.toestand = 'begin';
-    this.gewonnen = false;
+    
   }
 
-  volgendeLevel() {
-    this.level++;
+  opnieuwSpelen() {
+    this.score = 0;
     this.toestand = 'spelen';
+    
+    speler.spelerOnderdelen = [{x: 0, y: 300}];
+    speler.richtingX = 1;
+    speler.richtingY = 0;
+    
+    
+    voedsel = new Voedsel();
+
+
+    if (this.level == 0) {
+     
+  }   
+    else  if (this.level == 1) {
+      raster = new Raster()
+    
+   // Dit stukje opgezocht op het internet R 31 - 36//
+}
   }
+
+  updateTijd() {
+    this.tijd = millis();
+  }
+  
+
 
   verwerkInvoer() {
     console.log('key: '+key+'   keyCode: '+keyCode);
 
     if (this.toestand == 'begin') {
-      // Spatie
       if (keyCode == 32) {
-        this.toestand = 'spelen';
+        this.level = 0;
+        this.opnieuwSpelen();
+        this.tijdtimerstart = millis();
       }
-    }
-
-    if (this.toestand == 'spelen') {
-      if (key == 'v') {
-        this.score += round(random(1,10));
-        this.toestand = 'levelGehaald';
-      }
-
-      if (key == 'w') {
-        this.gewonnen = true;
-        this.toestand = 'einde';
-      }
-
-      if (key == 'l') {
-        this.gewonnen = false;
-        this.toestand = 'einde';
-      }
-    }
-
-    if (this.toestand == 'levelGehaald') {
-      // Spatie
-      if (keyCode == 32) {
-        this.volgendeLevel();
+      if (key == 'l' || key == 'L') {
+        this.toestand = 'levels';
       }
     }
 
     if (this.toestand == 'einde') {
       if (key == 'n') {
-        this.nieuwSpel();
+        this.opnieuwSpelen();
+        this.tijdtimerstart = millis();
+      }
+    }
+
+    if (this.toestand == 'help') {
+      if (keyCode == ESCAPE) {
+        this.toestand = 'begin';
+      }
+    }
+
+    if (this.toestand == 'levels') {
+      if (keyCode == 32) {
+        this.level = 1;
+        this.opnieuwSpelen();
       }
     }
   }
@@ -73,8 +102,13 @@ class Spel {
     textSize(16);
     textAlign(LEFT);
     text('Score: '+this.score,10,20);
-    textAlign(RIGHT);
-    text('❤ ❤ ❤ ❤ ❤',canvas.width - 10,20);
+
+    if (this.level == 0) {
+       textSize(16);
+      fill('black');
+      textAlign(CENTER);
+      text('Tijd:  ' + floor((this.tijd - this.tijdtimerstart) / 1000), width / 2, 17);
+    }
     pop();
   }
 
@@ -94,7 +128,7 @@ class Spel {
     fill('#00cc66')
     textSize(50);
     textAlign(CENTER);
-    this.tekenTekst('Snake', 500, 250);
+    text('Snake', 500, 250);
 
     fill('white');
     textSize(25);
@@ -107,41 +141,67 @@ class Spel {
     fill('black');
     textSize(25);
     text('?', 935, 62);
+
+    fill('white');
+    textSize(20);
+    text('Druk op L om naar levels te gaan', 500, 450);
+  }
+
+  tekenLevelsScherm() {
+    background('#1D3557');
+
+    fill('white');
+    textAlign(CENTER);
+    textSize(40);
+    text('Levels', width / 2, 200);
+    textSize(22);
+    text('Level 1: Begin', width / 2, 300);
+    text('Behaal 500 punten binnen de tijd!', width / 2, 350);
+
+    textSize(18);
+    text('Druk op SPATIE om te beginnen', width / 2, 500);
   }
 
 
 
-
-  tekenLevelScherm() {
-    background('#ba087d');
-    this.tekenScorebord();
-    this.tekenTekst('Klaar voor het volgende level?\nDruk spatie om te starten','white');
-  }
+  
 
   tekenSpeelScherm() {
     background('#c4bfea');
-    this.tekenScorebord();
+
+    push();
+     
+    translate(width/2-raster.aantalKolommen*raster.celGrootte/2, 50);
+
     speler.teken();
+    voedsel.teken();
+    raster.teken();
+
+    pop();
+
+    this.tekenScorebord();
   }
 
-  tekenWinScherm() {
-    background('#198B26');
-    this.tekenTekst('Je hebt gewonnen!\nJe score: '+this.score+'.\n\nDruk op n om een nieuw spel te starten','white');
-  }
+  
 
   tekenVerliesScherm() {
     background('#B50016');
+    
+    fill('white');
+    rect(400, 20, 200, 50);
+
+    fill('black');
+    textSize(20);
+    text('Terug naar begin', 500, 52);
+
     this.tekenTekst('Je hebt verloren!\nJe score: '+this.score+'.\n\nDruk op n om een nieuw spel te starten','white');
   }
 
-  tekenEindScherm() {
-    if (this.gewonnen) {
-      this.tekenWinScherm();
-    }
-    else {
-      this.tekenVerliesScherm();
-    }
+  tekenHelpscherm() {
+    background('#aa2626');
   }
+
+  
 
   teken() {
     if (this.toestand == 'begin') {
@@ -153,11 +213,11 @@ class Spel {
     if (this.toestand == 'spelen') {
       this.tekenSpeelScherm();
     }
-    if (this.toestand == 'levelGehaald') {
-      this.tekenLevelScherm();
-    }
     if (this.toestand == 'einde') {
-      this.tekenEindScherm();
+      this.tekenVerliesScherm();
+    }
+    if (this.toestand == 'levels') {
+      this.tekenLevelsScherm();
     }
   }
 }
@@ -168,28 +228,68 @@ class Spel {
 
 
 function setup() {
+  frameRate(60);
+
   canvas = createCanvas(1000,750);
   canvas.parent('processing');
+
   spel = new Spel();
+  raster = new Raster(13,15);
   speler = new Speler();
+  voedsel = new Voedsel();
+  
+
+  speler.stapGrootte = 1*raster.celGrootte;
+
   spel.nieuwSpel();
   spel.teken();
 }
 
 function keyPressed() {
-  spel.verwerkInvoer();
-  spel.teken();
+  spel.verwerkInvoer(); 
 }
 
-function draw() {
-  if (spel.toestand == 'spelen') {
-    background('#c4bfea');
-    spel.tekenScorebord();
+function mousePressed() {
+  if (spel.toestand == 'begin') {
+    if (mouseX > 900 && mouseX < 970 && mouseY > 20 && mouseY < 90) {
+      spel.toestand = 'help';
+    }
+  }
 
-    speler.beweeg();
-    speler.teken();
+  if (spel.toestand == 'einde') {
+    if (mouseX > 400 && mouseX < 600 && mouseY > 20 && mouseY < 70) {
+      spel.toestand = 'begin';
+    }
   }
 }
+
+function draw() { 
+  spel.update();
+  spel.teken();
+
+  // if (spel.toestand == 'spelen') {
+  //   background('#c4bfea');
+
+  //   push();
+
+  //   translate(width/2-raster.aantalKolommen*raster.celGrootte/2, 50);
+    
+  //   speler.beweeg();
+  //   voedsel.teken();
+  //   raster.teken();
+  //   speler.teken();
+  //   speler.eet();
+  //   pop();
+
+  //   spel.tekenScorebord();
+    
+  // }
+}
+
+
+
+
+
 
 /*  **********************************************************
     **               EINDE hoofdprogramma                   **
