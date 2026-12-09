@@ -1,0 +1,6 @@
+Chatgpt prompt: Ik maak een Snake-game in JavaScript. Hoe kan ik ervoor zorgen dat de lichaamsdelen van mijn slang de postitie van het lichaamsdeel vóór hen overnemen, zodat het lichaam achter de kop aan beweegt? Kun je dit uitleggen met een for-loop?
+
+ for (var b = this.spelerOnderdelen.length - 1; b > 0; b--) {
+            this.spelerOnderdelen[b].x = this.spelerOnderdelen[b - 1].x;
+            this.spelerOnderdelen[b].y = this.spelerOnderdelen[b - 1].y;
+        }
